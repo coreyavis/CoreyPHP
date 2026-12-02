@@ -17,7 +17,7 @@ The CoreySecurity class is a robust, zero-dependency cryptographic and identity 
     - [Helpers](#helpers)
 5. [Public Properties](#public-properties)
 6. [Configuration Options](#configuration-options)
-    
+
 ## Usage
 
 ```
@@ -27,7 +27,7 @@ $sec = new CoreySecurity(array $userConfig);
 ## Parameters
 
 **userConfig**
-: An array of initial configuration options; alternatively, use setConfig() to update these values later.
+: An array of initial configuration options merged into the class's default configuration array via `CoreyConfig`; alternatively, use `setConfig()` to update these values later.
 
 ## Public Methods
 

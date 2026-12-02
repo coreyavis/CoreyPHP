@@ -37,4 +37,4 @@ $cphp->arrayToSerial(['id' => 10, {not_array_element}]);
 [arrayToJson](arrayToJson.md) | [arrayToObject](arrayToObject.md)
 
 ---
-[Home](../Home.md) | [CoreyPHP](../CoreyPHP.md) | [Conversion](../CoreyPHP.md#conversion)
+[Home](../Home.md) | [Traits](../Traits.md) | [Conversion](../Traits.md#conversion)

@@ -44,4 +44,4 @@ $fx->decimals(3.14, 3, true) = "3.140" (string)
 - No debug errors.
 
 ---
-[Home](../Home.md) | [CoreyPHP](../CoreyPHP.md) | [Formatting](../CoreyPHP.md#formatting)
+[Home](../Home.md) | [Traits](../Traits.md) | [Formatting](../Traits.md#formatting)

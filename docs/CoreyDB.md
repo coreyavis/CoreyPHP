@@ -21,7 +21,7 @@ The CoreyDB class simplifies MySQL interactions with clean, intuitive syntax for
     - [Helpers](#helpers)
 5. [Public Properties](#public-properties)
 6. [Configuration Options](#configuration-options)
-    
+
 ## Usage
 
 ```
@@ -31,7 +31,7 @@ $db = new CoreyDB(array $userConfig);
 ## Parameters
 
 **userConfig**
-: An array of initial configuration options which seamlessly merges into the master `CoreyPHP` configuration array; alternatively, use setConfig() to update these values later.
+: An array of initial configuration options merged into the class's default configuration array via `CoreyConfig`; alternatively, use `setConfig()` to update these values later.
 
 ## Public Methods
 
@@ -116,6 +116,7 @@ The following methods are support utilities for handling common system tasks whi
 
 The following methods provide type-checking utilities to verify data integrity, ensuring that inputs conform to expected formats.
 
+- [isAssoc](CoreyDB/isAssoc.md) - Validate associative arrays
 - [isValidOperator](CoreyDB/isValidOperator.md) - Validate valid query operator
 - [isValidOutput](CoreyDB/isValidOutput.md) - Validate output type
 

@@ -34,4 +34,4 @@ errorMsg(int $e, string $msg = '', string $file = '', string|int $line = ''): ?b
 [error](error.md) | [exceptionMsg](exceptionMsg.md)
 
 ---
-[Home](../Home.md) | [CoreyPHP](../CoreyPHP.md) | [Error Handling](../CoreyPHP.md#ErrorHandling)
+[Home](../Home.md) | [Error Handling](../ErrorHandling.md)

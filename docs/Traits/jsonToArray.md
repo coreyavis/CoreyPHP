@@ -40,4 +40,4 @@ $cphp->jsonToArray('{bad_json}');
 [arrayToJson](arrayToJson.md) | [jsonToObject](jsonToObject.md) | [jsonToSerial](jsonToSerial.md)
 
 ---
-[Home](../Home.md) | [CoreyPHP](../CoreyPHP.md) | [Conversion](../CoreyPHP.md#conversion)
+[Home](../Home.md) | [Traits](../Traits.md) | [Conversion](../Traits.md#conversion)

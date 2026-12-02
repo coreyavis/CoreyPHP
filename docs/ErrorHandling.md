@@ -1,6 +1,6 @@
 # Error Handling Documentation
 
-This documentation will help you to better understand how errors are handled within the CoreyPHP library.
+This documentation explains how errors and exceptions are handled across the CoreyPHP library via the `CoreyError` trait and `ErrorType` enum.
 
 ## Table of Contents
 
@@ -11,24 +11,26 @@ This documentation will help you to better understand how errors are handled wit
 
 ## Error Handling Strategy
 
-The CoreyPHP library uses an adaptive, environment-aware error reporting pipeline. Depending on your configuaration settings and PHP `ini` environment values, the library intelligently chooses between throwing exceptions, triggering native user-level errors, or safely formatting debugging dumps.
+Error handling is provided by the mandatory `CoreyError` trait (`src/traits/CoreyError.php`) using the `ErrorType` enum (`Error`, `Warning`, `Notice`, `Deprecated`). Each class registers `errorMsg()` and `exceptionMsg()` once per process in its constructor, and `error()` either throws an `\Exception` or triggers a PHP user-level error based on severity and the instance's `debug` setting.
 
 ## Public Error Management Methods
 
-These are the public-facing methods you can use to explicitly route caught errors or pass system logs through the CoreyPHP formatting engines.
+These public methods in classes using `CoreyError` format logged errors or render uncaught exceptions:
 
-- [errorMsg](CoreyPHP/errorMsg.md)
-- [exceptionMsg](CoreyPHP/exceptionMsg.md)
+- [errorMsg](Traits/errorMsg.md)
+- [exceptionMsg](Traits/exceptionMsg.md)
 
 ## Internal Error Dispatching
 
-- [error](CoreyPHP/error.md)
+Protected error-dispatching helper defined in `CoreyError`:
+
+- [error](Traits/error.md)
 
 ## Custom Error Views
 
-When an unexpected exception slips past your custom app logic and is processed directly by `exceptionMsg()`, CoreyPHP outputs a clean developer block containing critical data points:
+When an uncaught `\Throwable` reaches `exceptionMsg()`, CoreyPHP logs the message and file path, renders an HTML block when `display_errors` is enabled or `debug` is `true`, and terminates with `exit(1)`:
 
-- Error Title: Labeled prominently as CoreyPHP Exception.
+- Error Title: Labeled prominently as `CoreyPHP Exception`.
 - File metadata: Explicit line references tracking the origin.
 - Stack Trace: A boxed preformatted trace dump highlighting execution steps.
 

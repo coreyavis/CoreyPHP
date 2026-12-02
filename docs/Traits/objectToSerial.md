@@ -36,4 +36,4 @@ $cphp->objectToSerial([id] => 10, [user] => "name", [active] => 1);
 [objectToArray](objectToArray.md) | [objectToJson](objectToJson.md) | [serialToObject](serialToObject.md)
 
 ---
-[Home](../Home.md) | [CoreyPHP](../CoreyPHP.md) | [Conversion](../CoreyPHP.md#conversion)
+[Home](../Home.md) | [Traits](../Traits.md) | [Conversion](../Traits.md#conversion)

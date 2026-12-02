@@ -1,27 +1,21 @@
 # CoreyPHP
 
-The CoreyPHP class is the foundational base class for the entire CoreyPHP framework ecosystem. This class encapsulates essential, high-frequency PHP utility methods, ensuring a unified, streamlines, and efficient development workflow across the application.
+The CoreyPHP class is the foundational base class for the entire CoreyPHP framework ecosystem. This class encapsulates essential, high-frequency PHP utility methods, ensuring a unified, streamlined, and efficient development workflow across the application.
 
 ## Table of Contents
 
 1. [Usage](#usage)
 2. [Parameters](#parameters)
-3. [System Methods](#system-methods)
-    - [Config Methods](#config-methods)
-    - [Error Handling](#error-handling)
-4. [Public Methods](#public-methods)
-    - [Color Code](#color-code)
-    - [Conversion](#conversion)
+3. [Public Methods](#public-methods)
     - [Cookie Management](#cookie-management)
-    - [Formatting](#formatting)
     - [IP Operations](#ip-operations)
     - [Session Management](#session-management)
     - [Validation](#validation)
-5. [Internal Methods](#internal-methods)
+4. [Internal Methods](#internal-methods)
     - [Helpers](#helpers)
-6. [Public Properties](#public-properties)
-7. [Configuration Options](#configuration-options)
-    
+5. [Public Properties](#public-properties)
+6. [Configuration Options](#configuration-options)
+
 ## Usage
 
 ```
@@ -31,52 +25,9 @@ $cphp = new CoreyPHP(array $userConfig);
 ## Parameters
 
 **userConfig**
-: An array of initial configuration options; alternatively, use setConfig() to update these values later.
-
-## System Methods
-
-### Config Methods
-
-The following methods are used to read and set configuration options.
-
-- [getConfig](CoreyPHP/getConfig.md)
-- [setConfig](CoreyPHP/setConfig.md)
-
-### Error Handling
-
-The following methods handle errors.
-
-- [error](CoreyPHP/error.md) - Error handler
-- [errorMsg](CoreyPHP/errorMsg.md) - Error message
-- [exceptionMsg](CoreyPHP/exceptionMsg.md) - Exception message
+: An array of initial configuration options merged into the class's default configuration array via `CoreyConfig`; alternatively, use `setConfig()` to update these values later.
 
 ## Public Methods
-
-### Color Code
-
-The following methods are part of the [CoreyPHP Color Code Utility System](ColorCodes.md), used to convert color codes between keys, names, hex strings, and RGB arrays.
-
-- [codeToColor](CoreyPHP/codeToColor.md) - Converts a character code tomits human-readable color name
-- [codeToHex](CoreyPHP/codeToHex.md) - Converts a character code to a CSS-compatible hexadecimal string
-- [codeToRgb](CoreyPHP/codeToRgb.md) - Converts a character code to an RGB integer array
-- [colorToCode](CoreyPHP/colorToCode.md) - Converts a human-readable color name back into a character code
-
-### Conversion
-
-The following methods facilitate format conversion and serialization, allowing for seamless transformation between data structures.
-
-- [arrayToJson](CoreyPHP/arrayToJson.md) - Array to JSON conversion
-- [arrayToObject](CoreyPHP/arrayToObject.md) - Array to Object conversion
-- [arrayToSerial](CoreyPHP/arrayToSerial.md) - Array to Serialized string conversion
-- [jsonToArray](CoreyPHP/jsonToArray.md) - JSON to Array conversion
-- [jsonToObject](CoreyPHP/jsonToObject.md) - JSON to Object conversion
-- [jsonToSerial](CoreyPHP/jsonToSerial.md) - JSON to Serialized string conversion
-- [objectToArray](CoreyPHP/objectToArray.md) - Object to Array conversion
-- [objectToJson](CoreyPHP/objectToJson.md) - Object to JSON conversion
-- [objectToSerial](CoreyPHP/objectToSerial.md) - Object to Serialized string conversion
-- [serialToArray](CoreyPHP/serialToArray.md) - Serialized string to Array conversion
-- [serialToJson](CoreyPHP/serialToJson.md) - Serialized string to JSON conversion
-- [serialToObject](CoreyPHP/serialToObject.md) - Serialized string to Object conversion
 
 ### Cookie Management
 
@@ -86,17 +37,12 @@ The following methods provide secure, developer-friendly interfaces for reading,
 - [removeCookie](CoreyPHP/removeCookie.md) - Deletes a cookie
 - [setCookie](CoreyPHP/setCookie.md) - Sets an HTTP cookie
 
-### Formatting
-
-The following methods are used to format data.
-
-- [decimals](CoreyPHP/decimals.md) - Formats decimals
-
 ### IP Operations
 
 The following methods retrieve, format-check, and categorize an IP address to make sure it's safe and ready to use.
 
 - [getIP](CoreyPHP/getIP.md) - Get IP address
+- [isPublicIP](CoreyPHP/isPublicIP.md) - Validate if not private
 - [reservedIP](CoreyPHP/reservedIP.md) - Validate if reserved IP address
 - [validIP](CoreyPHP/validIP.md) - Validate IP address
 
@@ -116,7 +62,6 @@ The following methods provide a wrapper around PHP's native session handling.
 
 The following methods validate data formats and types.
 
-- [isAssoc](CoreyPHP/isAssoc.md) - Validate associative arrays
 - [isJson](CoreyPHP/isJson.md) - Validates if string is JSON
 - [isSerial](CoreyPHP/isSerial.md) - Validate serialized value
 

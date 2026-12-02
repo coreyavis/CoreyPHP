@@ -35,5 +35,9 @@ $cphp->setConfig(['key' => 'string', 'integer' => 1]);
 - Logs a warning if the config value is empty; only when using key/value pair.
 - Logs a warning if the configuration key does not exist.
 
+## Related Methods
+
+[getConfig](getConfig.md)
+
 ---
 [Home](../Home.md) | [Configuration](../Config.md)

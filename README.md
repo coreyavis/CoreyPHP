@@ -4,40 +4,23 @@ Streamline your PHP development and accelerate your journey with this dual-purpo
 
 ## Table of Contents
 
-1. [Classes](#classes)
-2. [Features](#features)
-3. [Getting Started](#getting-started)
+1. [Getting Started](#getting-started)
 	- [Prerequisites](#prerequisites)
 	- [Usage](#usage)
-4. [Documentation](#documentation)
-5. [License](#license)
-6. [Contact & Links](#contact-and-links)
-
-## Classes
-
-All libraries inherit global configuration parsing, custom error tracking, and core utility methods directly from the core file:
-
-- **CoreyPHP**: Core Foundation, Global Settings, and Utility Base Class
-- **CoreyDB**: Database Management & Query Building
-- **CoreyFile**: File System Management
-- **CoreyFX**: Formulas and Equations
-- **CoreySecurity**: Security Suite
-
-## Features
-
-- **CoreyPHP**:
-	- Automatic Session Initialization
-	- [Color Code Utility System](docs/ColorCodes.md)
-- **CoreyDB**: Simple Database Startup and Management
-- **CoreyFile**: [Static Site Generator](docs/StaticSiteGenerator.md)
-- **CoreySecurity**: Credential Generator
+2. [Classes, Traits and Features](#classes-traits-and-features)
+	- [Classes](#classes)
+	- [Traits](#traits)
+	- [Features](#features)
+3. [Documentation](#documentation)
+4. [License](#license)
+5. [Contact & Links](#contact-and-links)
 
 ## Getting Started
 
 ### Prerequisites
 
 - **Required**: PHP version 8.4 or above
-- **Core Dependancy**: The `CoreyPHP.php` base class file must always be present in your `src/` folder, as all other libraries extend from it.
+- **Required Traits**: `CoreyConfig` and `CoreyError` must be present in `src/traits/` (enforced by `autoload.php`).
 - **Database**: MySQLi is required if you plan on using the database component (`CoreyDB`).
 
 > It is recommended to have a good general understanding of Object-Oriented PHP coding.
@@ -50,18 +33,49 @@ All libraries inherit global configuration parsing, custom error tracking, and c
 require_once('autoload.php');
 ```
 
-2. Create an instance of the specific sub-library class object you intend to use. You do not need to manually initialize the base `CoreyPHP` class first; the sub-libraries will automatically initialize it in the background.
+2. Create an instance of the specific library class you intend to use. Each class is standalone and loads its required traits automatically via the autoloader:
 
 ```
 $db = new CoreyDB();
 $fx = new CoreyFX();
 ```
 
-3. Call the methods directly. Any core utility methods (like `getIP()` or `arrayToJson()`) are inherited automatically and can be executed straight from the sub-library object:
+3. Call the methods directly on the class instance (including and trait methods composed into that class, such as `setConfig()` or `arrayToJson()`):
 
 ```
 $db->method();
 ```
+
+## Classes, Traits and Features
+
+All libraries are standalone classes that compose shared traits (`CoreyConfig`, `CoreyError`, and optional helper traits) rather than inheriting from a single base class.
+
+### Classes
+
+- **CoreyPHP**: Core Foundation, Cookie and Session Management
+- **CoreyDB**: Database Management & Query Building
+- **CoreyFile**: File System Management
+- **CoreyFX**: Formulas and Equations
+- **CoreySecurity**: Security Suite
+
+### Traits
+
+- **CoreyConfig** *(Required)*: Dot-notation configuration management (`src/traits/CoreyConfig.php`)
+- **CoreyError** *(Required)*: Custom error and exception handling (`src/traits/CoreyError.php`)
+- **CoreyConversion** *(Optional)*: Format conversion and serialization helpers (`src/traits/CoreyConversion.php`)
+- **CoreyFormatting** *(Optional)*: Data and decimal formatting helpers (`src/traits/CoreyFormatting.php`)
+
+### Features
+
+- **CoreyPHP**:
+	- Automatic Session Initialization
+- **CoreyDB**:
+	- Simple Database Startup and Management
+- **CoreyFile**:
+	- Color Code Utility System
+	- Static Site Generator
+- **CoreySecurity**:
+	- Credential Generator
 
 ## Documentation
 

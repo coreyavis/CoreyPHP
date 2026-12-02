@@ -48,7 +48,7 @@ $cphp->validIP('2001:db8:1:2:3:4:5') = false
 
 ## Related Methods
 
-[getIP](getIP.md) | [reservedIP](reservedIP.md)
+[getIP](getIP.md) | [isPublicIP](isPublicIP.md) | [reservedIP](reservedIP.md)
 
 ---
 [Home](../Home.md) | [CoreyPHP](../CoreyPHP.md) | [IP Operations](../CoreyPHP.md#ip-operations)

@@ -14,7 +14,7 @@ The CoreyFX class encapsulates a variety of utility methods, organized into cate
     - [Mathematical](#mathematical)
     - [Validation](#validation)
 4. [Configuration Options](#configuration-options)
-    
+
 ## Usage
 
 ```
@@ -24,7 +24,7 @@ $fx = new CoreyFX(array $userConfig);
 ## Parameters
 
 **userConfig**
-: An array of initial configuration options which seamlessly merges into the master `CoreyPHP` configuration array; alternatively, use setConfig() to update these values later.
+: An array of initial configuration options merged into the class's default configuration array via `CoreyConfig`; alternatively, use `setConfig()` to update these values later.
 
 ## Public Methods
 

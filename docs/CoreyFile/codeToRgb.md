@@ -37,4 +37,4 @@ $cphp->codeToRgb('y') = [255, 255, 0] (yellow)
 [codeToColor](codeToColor.md) | [codeToHex](codeToHex.md) | [colorToCode](colorToCode.md)
 
 ---
-[Home](../Home.md) | [CoreyPHP](../CoreyPHP.md) | [Color Code](../CoreyPHP.md#color-code)
+[Home](../Home.md) | [CoreyFile](../CoreyFile.md) | [Color Code](../CoreyFile.md#color-code)

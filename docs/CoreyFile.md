@@ -12,6 +12,7 @@ The CoreyFile class provides a robust, object-oriented interface for interacting
     - [Conversion](#conversion)
     - [Date and Time](#date-and-time)
     - [Image Generation](#image-generation)
+	- [Color Code](#color-code)
     - [Static Site Generator](#static-site-generator)
     - [Validation](#validation)
     - [Version Control](#version-control)
@@ -29,7 +30,7 @@ $file = new CoreyFile(array $userConfig);
 ## Parameters
 
 **userConfig**
-: An array of initial configuration options which seamlessly merges into the master `CoreyPHP` configuration array; alternatively, use setConfig() to update these values later.
+: An array of initial configuration options merged into the class's default configuration array via `CoreyConfig`; alternatively, use `setConfig()` to update these values later.
 
 ## Public Methods
 
@@ -81,6 +82,15 @@ The following methods are used to create images using the [CoreyPHP Color Code U
 - [createJpg](CoreyFile/createJpg.md) - Create JPG image file using CoreyPHP color code
 - [createPng](CoreyFile/createPng.md) - Create PNG image file using CoreyPHP color code
 
+### Color Code
+
+The following methods are part of the [CoreyPHP Color Code Utility System](ColorCodes.md), used to convert color codes between keys, names, hex strings, and RGB arrays.
+
+- [codeToColor](CoreyFile/codeToColor.md) - Converts a character code to its human-readable color name
+- [codeToHex](CoreyFile/codeToHex.md) - Converts a character code to a CSS-compatible hexadecimal string
+- [codeToRgb](CoreyFile/codeToRgb.md) - Converts a character code to an RGB integer array
+- [colorToCode](CoreyFile/colorToCode.md) - Converts a human-readable color name back into a character code
+
 ### Static Site Generator
 
 The following methods are part of the [CoreyPHP Static Site Generator](StaticSiteGenerator.md)
@@ -125,6 +135,9 @@ The following methods are either **private** or **protected**. They are document
 | modified | Date file was last modified. | `$file->modified` |
 | accessed | Date file was last accessed. | `$file->accessed` |
 | path | The absolute directory path of the current working directory. | `$file->path` |
+| outputPath | The directory path used for generated output files. | `$file->outputPath` |
+| files | Count of files in the active directory. | `$file->files` |
+| folders | Count of subdirectories in the active directory. | `$file->folders` |
 
 ## Configuration Options
 

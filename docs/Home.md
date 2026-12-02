@@ -1,48 +1,31 @@
 # CoreyPHP Documentation
 
-This documentation will help give you a better understanding of how each class, inheritance structure, and pipeline method within the CoreyPHP class library ecosystem works.
+This documentation will help give you a better understanding of how each class, trait, inheritance structure, and pipeline method within the CoreyPHP class library ecosystem works.
 
 ## Table of Contents
 
-1. [Classes](#classes)
-2. [Features](#features)
-3. [Getting Started](#getting-started)
+1. [Getting Started](#getting-started)
     - [Prerequisites](#prerequisites)
-4. [Usage](#usage)
+2. [Usage](#usage)
     - [Methods](#methods)
         - [Class Methods](#class-methods)
-        - [Inherited Core Methods](#inherited-core-methods)
+		- [Trait Methods](#trait-methods)
         - [Method Chaining & Pipelines](#method-chaining-and-pipelines)
         - [Returned Value](#returned-value)
     - [Configuration](#configuration)
         - [Configuration Options](#configuration-options)
     - [Error Handling](#error-handling)
-
-## Classes
-
-Documentation by Class
-
-- [CoreyPHP](CoreyPHP.md): Core Foundation, Global Settings, and Utility Base Class
-- [CoreyDB](CoreyDB.md): Database Management & Query Building
-- [CoreyFile](CoreyFile.md): File System Management
-- [CoreyFX](CoreyFX.md): Formulas and Equations
-- [CoreySecurity](CoreySecurity.md): Security Suite
-
-## Features
-
-- **CoreyPHP**:
-	- Automatic Session Initialization
-	- [Color Code Utility System](docs/ColorCodes.md)
-- **CoreyDB**: Simple Database Startup and Management
-- **CoreyFile**: [Static Site Generator](docs/StaticSiteGenerator.md)
-- **CoreySecurity**: Credential Generator
+3. [Classes, Traits and Features](#classes-traits-and-features)
+	- [Classes](#classes)
+	- [Traits](#traits)
+	- [Features](#features)
 
 ## Getting Started
 
 ### Prerequisites
 
 - **Required**: PHP version 8.4 or above
-- **Core Dependancy**: The `CoreyPHP.php` base class file must always be present in your `src/` folder, as all other libraries extend from it.
+- **Required Traits**: `CoreyConfig` and `CoreyError` must be present in `src/traits/` (enforced by `autoload.php`).
 - **Database**: MySQLi is required if you plan on using the database component (`CoreyDB`).
 
 > It is recommended to have a good general understanding of Object-Oriented PHP coding.
@@ -59,7 +42,7 @@ Option 1: Using the Autoloader (**Recommended**)
 require_once('autoload.php');
 ```
 
-2. Create an instance of the specific sub-library class object you intend to use. You do not need to manually initialize the base `CoreyPHP` class first; the sub-libraries will automatically initialize it in the background.
+2. Create an instance of the specific library class you intend to use. Each class is standalone and loads its required traits automatically:
 
 ```
 $db = new CoreyDB();
@@ -68,10 +51,13 @@ $fx = new CoreyFX();
 
 Option 2: Standalone Manual Includes
 
-If you are not using the autoloader, you must explicitly require the master `CoreyPHP.php` base class before including any sub-library that extends it:
+If you are not using the autoloader, you must explicitly require the mandatory `CoreyConfig` and `CoreyError` traits (plus any optional traits used by that class) before including the class file:
 
 ```
-require_once('src/CoreyPHP.php'); // Required first!
+require_once('src/traits/CoreyConfig.php'); // Required
+require_once('src/traits/CoreyError.php'); // Required
+require_once('src/traits/CoreyConversion.php'); // Recommended if using CoreyDB or CoreyPHP
+require_once('src/traits/CoreyFormatting.php'); // Recommended if using CoreyFX or CoreySecurity
 require_once('src/CoreyDB.php');
 
 $db = new CoreyDB();
@@ -91,21 +77,21 @@ $db->method($var);
 
 A method's *return value* is entirely dependent on its task. While some methods return strings, integers, or arrays others return a boolean (`true` or `false`). A `true` return typically indicates the method executed successfully, while `false` indicates failure. If a method returns `$this`, it returns the class object itself, enabling **method chaining** to string multiple operations together.
 
+#### Trait Methods
+
+Because every library composes `CoreyConfig` and `CoreyError` (and classes like `CoreyDB` and `CoreyPHP` compose `CoreyConversion`), shared methods like `setConfig()`, `error()`, and `arrayToJson()` are available directly in the class instance:
+
+```
+$db = new CoreyDB();
+$jsonString = $db->arrayToJson($array);
+```
+
 #### Method Signatures and Type Safety
 
 CoreyPHP utilizes PHP's type hinting system to ensure data integrity and make the library easier to debug. Each method signature defines what data it expects and what it will return.
 
 ```
 public function method(array|string|int|float|null $key = null, mixed $value = null): bool
-```
-
-#### Inherited Core Methods
-
-Because every library in the ecosystem extends `CoreyPHP`, global helper methods like `getIP()` and `arrayToJson()` are inherited automatically. You call them using the exact same arrow syntax directly from the sub-library instance:
-
-```
-$db = new CoreyDB();
-$jsonString = $db->arrayToJson($array);
 ```
 
 #### Method Chaining and Pipelines
@@ -136,7 +122,7 @@ echo $db->method();
 
 ### Configuration
 
-Every sub-library automatically inherits the centralized dot-notation configuration engine. When you instantiate a child class, its local default configuration arrays are safely merged with the parent settings at runtime.
+Every library composes the `CoreyConfig` trait, giving each instance its own dot-notation configuration engine. When you instantiate a class, any `$userConfig` array passed to the constructor is merged into that instance's default configuration array.
 
 You can set parameters via the constructor or dynamically using the inherited `setConfig()` method:
 
@@ -157,9 +143,44 @@ You have two ways to see the [configuration options](Config.md):
 
 ### Error Handling
 
-Because all libraries inherit from `CoreyPHP`, the very first class you initialize automatically registers the custom global error handlers, wrapping the entire ecosystem in a unified error tracking framework.
+Because every library composes the `CoreyError` trait, initializing any class registers the custom global error handlers and wraps the instance in the unified error tracking framework.
 
 - See the documentation: Refer to the [Error Handling Documentation](ErrorHandling.md) section for a complete overview.
+
+## Classes, Traits and Features
+
+### Classes
+
+Documentation by Class
+
+- [CoreyPHP](CoreyPHP.md): Core Foundation, Cookie and Session Management
+- [CoreyDB](CoreyDB.md): Database Management & Query Building
+- [CoreyFile](CoreyFile.md): File System Management
+- [CoreyFX](CoreyFX.md): Formulas and Equations
+- [CoreySecurity](CoreySecurity.md): Security Suite
+
+### Traits
+
+Documentation by Trait: (See: [CoreyPHP Traits](Traits.md))
+
+- [CoreyConfig](Traits.md#config-methods) *^(Required)^*: Dot-notation configuration management (`src/traits/CoreyConfig.php`)
+- [CoreyError](Traits.md#error-handling) *^(Required)^*: Custom error and exception handling (`src/traits/CoreyError.php`)
+- [CoreyConversion](Traits.md#conversion) *^(Recommended)^*: Format conversion and serialization helpers (`src/traits/CoreyConversion.php`)
+- [CoreyFormatting](Traits.md#formatting) *^(Recommended)^*: Data and decimal formatting helpers (`src/traits/CoreyFormatting.php`)
+
+### Features
+
+Highlighted features from each class.
+
+- **CoreyPHP**:
+	- Automatic Session Initialization
+- **CoreyDB**:
+	- Simple Database Startup and Management
+- **CoreyFile**:
+	- [Color Code Utility System](ColorCodes.md)
+	- [Static Site Generator](StaticSiteGenerator.md)
+- **CoreySecurity**:
+	- Credential Generator
 
 ---
 Home

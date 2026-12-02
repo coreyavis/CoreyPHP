@@ -33,4 +33,4 @@ error(string $msg = '', ErrorType|string $type = ErrorType::Notice): bool
 [errorMsg](errorMsg.md) | [exceptionMsg](exceptionMsg.md)
 
 ---
-[Home](../Home.md) | [CoreyPHP](../CoreyPHP.md) | [Error Handling](../CoreyPHP.md#ErrorHandling)
+[Home](../Home.md) | [Error Handling](../ErrorHandling.md)

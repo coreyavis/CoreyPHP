@@ -1,11 +1,11 @@
 # getIP
 
-Retrieves the local network IP address for the primary network interface.
+Retrieves the first valid public IP address from common request headers, skipping private, loopback, and reserved ranges.
 
 ## Usage
 
 ```
-getIP(bool $long = false): string|integer
+getIP(bool $long = false): string|integer|null
 ```
 
 ## Parameters
@@ -15,14 +15,15 @@ getIP(bool $long = false): string|integer
 
 ## Return Value
 
-(string|integer)
-: Returns IP address.
+(string|integer|null)
+: Returns the first public IP address found (string or long integer for IPv4), or `null` when none is available (such as on `localhost`).
 
 ## Examples
 
 ```
-$cphp->getIP() = 127.0.0.1
-$cphp->getIP(true) = 2130706433
+$cphp->getIP() = NULL (if on localhost)
+$cphp->getIP() = 203.0.113.42
+$cphp->getIP(true) = 3405803818
 ```
 
 ## Debug Errors
@@ -31,7 +32,7 @@ $cphp->getIP(true) = 2130706433
 
 ## Related Methods
 
-[reservedIP](reservedIP.md) | [validIP](validIP.md)
+[isPublicIP](isPublicIP.md) | [reservedIP](reservedIP.md) | [validIP](validIP.md)
 
 ---
 [Home](../Home.md) | [CoreyPHP](../CoreyPHP.md) | [IP Operations](../CoreyPHP.md#ip-operations)

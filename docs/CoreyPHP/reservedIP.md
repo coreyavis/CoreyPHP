@@ -33,7 +33,7 @@ $cphp->reservedIP('2001:db8:85a3::8a2e:370:7334') = false
 
 ## Related Methods
 
-[getIP](getIP.md) | [validIP](validIP.md)
+[getIP](getIP.md) | [isPublicIP](isPublicIP.md) | [validIP](validIP.md)
 
 ---
 [Home](../Home.md) | [CoreyPHP](../CoreyPHP.md) | [IP Operations](../CoreyPHP.md#ip-operations)

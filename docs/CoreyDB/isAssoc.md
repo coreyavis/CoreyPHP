@@ -25,19 +25,15 @@ isAssoc(array $array = [], bool $strict = false): bool
 ## Examples
 
 ```
-$cphp->isAssoc(['key' => 'value'], 1 => 'string') = true
-$cphp->isAssoc(['string', 'value']) = false
-$cphp->isAssoc([0 => 'value']) = false
-$cphp->isAssoc(['key' => 'value', 1 => 'string'], true) = false
+$db->isAssoc(['key' => 'value'], 1 => 'string') = true
+$db->isAssoc(['string', 'value']) = false
+$db->isAssoc([0 => 'value']) = false
+$db->isAssoc(['key' => 'value', 1 => 'string'], true) = false
 ```
 
 ## Debug Errors
 
 - No debug errors.
 
-## Related Methods
-
-[isJson](isJson.md) | [isSerial](isSerial.md)
-
 ---
-[Home](../Home.md) | [CoreyPHP](../CoreyPHP.md) | [Validation](../CoreyPHP.md#validation)
+[Home](../Home.md) | [CoreyDB](../CoreyDB.md) | [Validation](../CoreyDB.md#validation)

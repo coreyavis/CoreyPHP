@@ -25,4 +25,4 @@ exceptionMsg(\Throwable $exception): void
 [error](error.md) | [errorMsg](errorMsg.md)
 
 ---
-[Home](../Home.md) | [CoreyPHP](../CoreyPHP.md) | [Error Handling](../CoreyPHP.md#ErrorHandling)
+[Home](../Home.md) | [Error Handling](../ErrorHandling.md)

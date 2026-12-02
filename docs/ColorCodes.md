@@ -100,7 +100,7 @@ When constructing your layout strings, keep these method-specific format rules i
 
 ## Related Methods
 
-[codeToColor](CoreyPHP/codeToColor.md) | [codeToHex](CoreyPHP/codeToHex.md) | [codeToRgb](CoreyPHP/codeToRgb.md) | [colorToCode](CoreyPHP/colorToCode.md) | [createJpg](CoreyFile/createJpg.md) | [createPng](CoreyFile/createPng.md)
+[codeToColor](CoreyFile/codeToColor.md) | [codeToHex](CoreyFile/codeToHex.md) | [codeToRgb](CoreyFile/codeToRgb.md) | [colorToCode](CoreyFile/colorToCode.md) | [createJpg](CoreyFile/createJpg.md) | [createPng](CoreyFile/createPng.md)
 
 ---
 [Home](Home.md) | CoreyPHP Color Code Utility System

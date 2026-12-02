@@ -41,5 +41,9 @@ $config = $cphp->getConfig();
 
 - Logs a warning if the configuration key does not exist.
 
+## Related Methods
+
+[setConfig](setConfig.md)
+
 ---
 [Home](../Home.md) | [Configuration](../Config.md)
