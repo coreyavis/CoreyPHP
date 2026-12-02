@@ -6,7 +6,8 @@
  * ---------------------------------------------------------------------*/
 declare(strict_types=1);
 
-class CoreyFile extends CoreyPHP {
+class CoreyFile {
+	use CoreyError, CoreyConfig;
 
     /* ----------------------------------------------------------------------
 	 * Public Resources - DO NOT EDIT
@@ -25,6 +26,16 @@ class CoreyFile extends CoreyPHP {
     /* ----------------------------------------------------------------------
 	 * Private Resources - DO NOT EDIT
 	 * ----------------------------------------------------------------------*/
+	private static bool $handlersRegistered = false;
+
+	/* ----------------------------------------------------------------------
+	 * Config Variables
+	 * ----------------------------------------------------------------------*/
+	protected array $config = [
+		'copyAssets' => true,
+		'debug' => false,
+		'override' => false
+	];
 
     /* ----------------------------------------------------------------------
 	 * Constants / Regular Expressions - DO NOT EDIT
@@ -54,13 +65,12 @@ class CoreyFile extends CoreyPHP {
 	 * @param array $userConfig - Config options (optional)
 	 * ----------------------------------------------------------------------*/
     public function __construct(array $userConfig = []) {
-		$defaults = [
-			'copyAssets' => true,
-			'debug' => false,
-			'override' => false
-		];
-		$this->config = array_merge($defaults, $this->config);
-		parent::__construct($userConfig);
+		$this->setConfig($userConfig);
+		if (!self::$handlersRegistered) {
+			set_error_handler([$this, 'errorMsg']);
+			set_exception_handler([$this, 'exceptionMsg']);
+			self::$handlersRegistered = true;
+		}
 		$file = $this->getCurrentFile();
 		$this->filename($file);
 	}
@@ -276,7 +286,7 @@ class CoreyFile extends CoreyPHP {
 			'modified' => $this->modified,
 			'accessed' => $this->accessed,
 			'path' => $this->path,
-			'ext' => $path_info['extension']
+			'ext' => $path_info['extension'] ?? ''
 		];
 		return $metadata;
 	}
@@ -1030,6 +1040,166 @@ class CoreyFile extends CoreyPHP {
 		imagedestroy($image);
 		$this->error('Failed to save the image to disk!', 'error');
 		return false;
+	}
+
+	/* ----------------------------------------------------------------------
+	 * Color Code Utility System
+	 * ----------------------------------------------------------------------*/
+
+	/* ----------------------------------------------------------------------
+	 * CoreyFile::codeToColor()
+	 *
+	 * @param string $colorCode - CoreyPHP color code
+	 * @return string - Color name
+	 * ----------------------------------------------------------------------*/
+	public function codeToColor(string|int $colorCode): string {
+		return match(strtolower((string) $colorCode)) {
+			'a' => 'amber',
+			'b' => 'blue',
+			'c' => 'peach',
+			'd' => 'emerald',
+			'e' => 'green',
+			'f' => 'forest green',
+			'g' => 'gray',
+			'h' => 'magenta',
+			'i' => 'violet',
+			'j' => 'jade',
+			'k' => 'black',
+			'l' => 'lime',
+			'm' => 'maroon',
+			'n' => 'brown',
+			'o' => 'orange',
+			'p' => 'pink',
+			'q' => 'turquoise',
+			'r' => 'red',
+			's' => 'silver',
+			't' => 'teal',
+			'u' => 'purple',
+			'v' => 'olive',
+			'w' => 'white',
+			'x' => 'crimson',
+			'y' => 'yellow',
+			'z' => 'bronze',
+			'0' => 'plum',
+			'1' => 'gold',
+			'2' => 'navy',
+			'3' => 'coral',
+			'4' => 'indigo',
+			'5' => 'beige',
+			'6' => 'sky blue',
+			'7' => 'tan',
+			'8' => 'mint',
+			'9' => 'lavender',
+			default => 'white'
+		};
+	}
+
+	/* ----------------------------------------------------------------------
+	 * CoreyFile::codeToHex()
+	 *
+	 * @param string|int $colorCode - CoreyPHP color code
+	 * @return string - Hex color code
+	 * ----------------------------------------------------------------------*/
+	public function codeToHex(string|int $colorCode): string {
+		$rgb = $this->codeToRgb($colorCode);
+		return sprintf('#%02x%02x%02x', $rgb[0], $rgb[1], $rgb[2]);
+	}
+
+	/* ----------------------------------------------------------------------
+	 * CoreyFile::codeToRgb()
+	 *
+	 * @param string|int $colorCode - CoreyPHP color code
+	 * @return array - RGB color
+	 * ----------------------------------------------------------------------*/
+	public function codeToRgb(string|int $colorCode): array {
+		return match(strtolower((string) $colorCode)) {
+			'a' => [255, 191, 0], /* amber */
+			'b' => [0, 0, 255], /* blue */
+			'c' => [255, 218, 185], /* peach */
+			'd' => [80, 200, 120], /* emerald */
+			'e' => [0, 128, 0], /* green */
+			'f' => [34, 139, 34], /* forest green */
+			'g' => [128, 128, 128], /* gray */
+			'h' => [202, 31, 123], /* magenta */
+			'i' => [238, 130, 238], /* violet */
+			'j' => [0, 168, 107], /* jade */
+			'k' => [0, 0, 0], /* black */
+			'l' => [0, 255, 0], /* lime */
+			'm' => [128, 0, 0], /* maroon */
+			'n' => [165, 42, 42], /* brown */
+			'o' => [255, 128, 0], /* orange */
+			'p' => [255, 192, 203], /* pink */
+			'q' => [64, 224, 208], /* turquoise */
+			'r' => [255, 0, 0], /* red */
+			's' => [192, 192, 192], /* silver */
+			't' => [0, 128, 128], /* teal */
+			'u' => [128, 0, 128], /* purple */
+			'v' => [128, 128, 0], /* olive */
+			'w' => [255, 255, 255], /* white */
+			'x' => [220, 20, 60], /* crimson */
+			'y' => [255, 255, 0], /* yellow */
+			'z' => [184, 115, 51], /* bronze */
+			'0' => [221, 160, 221], /* plum */
+			'1' => [255, 215, 0], /* gold */
+			'2' => [0, 0, 128], /* navy */
+			'3' => [255, 127, 80], /* coral */
+			'4' => [75, 0, 130], /* indigo */
+			'5' => [245, 245, 220], /* beige */
+			'6' => [135, 206, 235], /* sky blue */
+			'7' => [210, 180, 140], /* tan */
+			'8' => [152, 251, 152], /* mint */
+			'9' => [230, 230, 250], /* lavender */
+			default => [255, 255, 255]
+		};
+	}
+
+	/* ----------------------------------------------------------------------
+	 * CoreyFile::colorToCode()
+	 *
+	 * @param string $color - Color name
+	 * @return string - CoreyPHP color code
+	 * ----------------------------------------------------------------------*/
+	public function colorToCode(string $color): string {
+		return match(str_replace(' ', '', strtolower($color))) {
+			'amber' => 'a',
+			'beige' => '5',
+			'black' => 'k',
+			'blue' => 'b',
+			'bronze' => 'z',
+			'brown' => 'n',
+			'coral' => '3',
+			'crimson' => 'x',
+			'emerald' => 'd',
+			'forestgreen' => 'f',
+			'gold' => '1',
+			'gray' => 'g',
+			'grey' => 'g',
+			'green' => 'e',
+			'indigo' => '4',
+			'jade' => 'j',
+			'lavender' => '9',
+			'lime' => 'l',
+			'magenta' => 'h',
+			'maroon' => 'm',
+			'mint' => '8',
+			'navy' => '2',
+			'olive' => 'v',
+			'orange' => 'o',
+			'peach' => 'c',
+			'pink' => 'p',
+			'plum' => '0',
+			'purple' => 'u',
+			'red' => 'r',
+			'silver' => 's',
+			'skyblue' => '6',
+			'tan' => '7',
+			'teal' => 't',
+			'turquoise' => 'q',
+			'violet' => 'i',
+			'white' => 'w',
+			'yellow' => 'y',
+			default => 'w'
+		};
 	}
 
 	/* ----------------------------------------------------------------------

@@ -6,18 +6,30 @@
  * ---------------------------------------------------------------------*/
 declare(strict_types=1);
 
-class CoreyFX extends CoreyPHP {
-    
+class CoreyFX {
+	use CoreyConfig, CoreyError, CoreyFormatting;
+
     /* ----------------------------------------------------------------------
 	 * Public Resources - DO NOT EDIT
 	 * ----------------------------------------------------------------------*/
-    
+
     /* ----------------------------------------------------------------------
 	 * Private Resources - DO NOT EDIT
 	 * ----------------------------------------------------------------------*/
+	private static bool $handlersRegistered = false;
 	private float $time = 0.0;
 	private array $countrycodes = ['1', '7', '20', '27', '30', '31', '32', '33', '34', '36', '39', '40', '41', '43', '44', '45', '46', '47', '48', '49', '51', '52', '53', '54', '55', '56', '57', '58', '60', '61', '62', '63', '64', '65', '66', '81', '82', '84', '86', '90', '91', '92', '93', '94', '95', '98', '212', '213', '216', '218', '220', '221', '222', '223', '224', '225', '226', '227', '228', '229', '230', '231', '232', '233', '234', '235', '236', '237', '238', '239', '240', '241', '242', '243', '244', '245', '246', '247', '248', '249', '250', '251', '252', '253', '254', '255', '256', '257', '258', '260', '261', '262', '263', '264', '265', '266', '267', '268', '269', '290', '291', '297', '298', '299', '350', '351', '352', '353', '354', '355', '356', '357', '358', '359', '370', '371', '372', '373', '374', '375', '376', '377', '378', '379', '380', '381', '382', '383', '385', '386', '387', '389', '420', '421', '423', '500', '501', '502', '503', '504', '505', '506', '507', '508', '509', '590', '591', '592', '593', '594', '595', '596', '597', '598', '599', '670', '672', '673', '674', '675', '676', '677', '678', '679', '680', '681', '682', '683', '685', '686', '687', '688', '689', '690', '691', '692', '850', '852', '853', '855', '856', '880', '886', '960', '961', '962', '963', '964', '965', '966', '967', '968', '970', '971', '972', '973', '974', '975', '976', '977', '992', '993', '994', '995', '996', '998'];
-	
+
+	/* ----------------------------------------------------------------------
+	 * Config Variables
+	 * ----------------------------------------------------------------------*/
+	protected array $config = [
+		'abbr' => false,
+		'debug' => false,
+		'dp' => 2,
+		'override' => false
+	];
+
     /* ----------------------------------------------------------------------
 	 * Constants / Regular Expressions - DO NOT EDIT
 	 * ----------------------------------------------------------------------*/
@@ -43,36 +55,34 @@ class CoreyFX extends CoreyPHP {
 	protected const TIMECODEREGEX = '/^(-?)(?:([0-9]*):)?([0-9]*):(([0-9]*)(?:\.([0-9]+))?)$/';
 	protected const TIMEFORMAT = 'g:i A';
 	protected const YEARREGEX = '/^\d{4}$/';
-	
+
 	/* ----------------------------------------------------------------------
 	 * Core
 	 * ----------------------------------------------------------------------*/
 
     /* ----------------------------------------------------------------------
 	 * CoreyFX::__construct()
-	 * 
+	 *
 	 * @param array $userConfig - Config options (optional)
 	 * ----------------------------------------------------------------------*/
     public function __construct(array $userConfig = []) {
-		$defaults = [
-			'abbr' => false,
-			'debug' => false,
-			'dp' => 2,
-			'override' => false
-		];
-		$this->config = array_merge($defaults, $this->config);
-		parent::__construct($userConfig);
+		$this->setConfig($userConfig);
+		if (!self::$handlersRegistered) {
+			set_error_handler([$this, 'errorMsg']);
+			set_exception_handler([$this, 'exceptionMsg']);
+			self::$handlersRegistered = true;
+		}
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * Array Management
 	 * ----------------------------------------------------------------------*/
-	
+
 	// TODO: extendArray
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::flipArray()
-	 * 
+	 *
 	 * Flips an array with conditional logic.
 	 * @param array $array - Array to flip
 	 * @return array $array - Flipped array
@@ -105,14 +115,14 @@ class CoreyFX extends CoreyPHP {
 		}
 		return $flipped;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * Date and Time Processing
 	 * ----------------------------------------------------------------------*/
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::emailTimestamp()
-	 * 
+	 *
 	 * @param string|int|null $date - Date (optional)
 	 * @return string - Email Timestamp
 	 * ----------------------------------------------------------------------*/
@@ -123,16 +133,16 @@ class CoreyFX extends CoreyPHP {
 		}
 		return date(self::EMAILTS, $this->timestamp());
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::formatDuration()
-	 * 
+	 *
 	 * @param string|int $start - Start Date/Time
 	 * @param string|int $end - End Date/Time
 	 * @return string - Elapsed duration
 	 * ----------------------------------------------------------------------*/
 	public function formatDuration(string|int $start = 0, string|int $end = 0): string {
-		$abbr = $this->getConfig('abbr');
+		$abbr = $this->getConfig('abbr') ?: false;
 		$zeroString = ($abbr === true)? '0 secs' : '0 seconds';
 		if (empty($start) && empty($end)) return $zeroString;
 		if (empty($start)) {
@@ -146,11 +156,11 @@ class CoreyFX extends CoreyPHP {
 			$endStr = is_numeric($endValue)? '@' . $endValue : (string) $endValue;
 			$endDate = new DateTimeImmutable($endStr);
 		} catch (\Throwable $e) {
-			$this->error('Invalid date format provided: ' . $e-getMessage(), 'warning');
+			$this->error('Invalid date format provided: ' . $e->getMessage(), 'warning');
 			return $zeroString;
 		}
 		$interval = $startDate->diff($endDate);
-		$units = ($abbr === true)? ['y' => 'yr', 'm' => 'mo', 'd' => 'day', 'h' => 'hr', 'i' => 'min', 's' => 'sec'] : ['y' => 'year', 'm' => 'month', 'd' => 'day', 'h' => 'hour', 'i' => 'minute', 's' => 'second'];
+		$units = ($abbr)? ['y' => 'yr', 'm' => 'mo', 'd' => 'day', 'h' => 'hr', 'i' => 'min', 's' => 'sec'] : ['y' => 'year', 'm' => 'month', 'd' => 'day', 'h' => 'hour', 'i' => 'minute', 's' => 'second'];
 		$parts = [];
 		foreach ($units as $prop => $label) {
 			if ($interval->$prop > 0) {
@@ -159,10 +169,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return $parts? implode(' ', $parts) : $zeroString;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::makeTimestamp()
-	 * 
+	 *
 	 * @param int $year - Year (optional)
 	 * @param int $month - Month (optional)
 	 * @param int $day - Day (optional)
@@ -181,10 +191,10 @@ class CoreyFX extends CoreyPHP {
 		$ts = "{$year}-{$month}-{$day} {$hour}:{$minute}:{$second}";
 		return $this->timestamp($ts);
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::showDate()
-	 * 
+	 *
 	 * @param string|int|null $timestamp - Timestamp
 	 * @param bool $abbr - Month abbreviation
 	 * @return string - Date
@@ -197,10 +207,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return date($format, $this->timestamp());
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::showDatetime()
-	 * 
+	 *
 	 * @param string|int|null $timestamp - Timestamp
 	 * @param bool $abbr - Month abbreviation
 	 * @return string - Date and Time
@@ -213,10 +223,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return date($format, $this->timestamp());
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::showTime()
-	 * 
+	 *
 	 * @param string|int|null $timestamp - Timestamp
 	 * @return string - Time
 	 * ----------------------------------------------------------------------*/
@@ -228,10 +238,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return date($format, $this->timestamp());
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::sqlDate()
-	 * 
+	 *
 	 * @param string|int|null $datetime - Date/time (optional)
 	 * @return string - SQL Date
 	 * ----------------------------------------------------------------------*/
@@ -242,10 +252,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return date(self::SQLDATE, $this->timestamp());
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::sqlTime()
-	 * 
+	 *
 	 * @param string|int|null $datetime - Date/time (optional)
 	 * @return string - SQL Date
 	 * ----------------------------------------------------------------------*/
@@ -256,10 +266,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return date(self::SQLTIME, $this->timestamp());
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::sqlTimestamp()
-	 * 
+	 *
 	 * @param string|int|null $datetime - Date/time (optional)
 	 * @return string - SQL Timestamp
 	 * ----------------------------------------------------------------------*/
@@ -270,10 +280,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return date(self::SQLTIMESTAMP, $this->timestamp());
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::timecode()
-	 * 
+	 *
 	 * @param mixed $seconds - Seconds
 	 * @param int $minutes - Minutes
 	 * @param int $hours - Hours
@@ -323,10 +333,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return ($neg === true? '-' : '') . str_pad(strval($hours), 2, '0', STR_PAD_LEFT) . ':' . str_pad(strval($minutes), 2, '0', STR_PAD_LEFT) . ':' . str_pad(strval($seconds), 2, '0', STR_PAD_LEFT) . ($ms != 0? '.' . $ms : '');
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::timecodeConvert()
-	 * 
+	 *
 	 * @param string $timecode - Timecode to convert
 	 * @return mixed - Seconds
 	 * ----------------------------------------------------------------------*/
@@ -352,10 +362,10 @@ class CoreyFX extends CoreyPHP {
 		$seconds = $this->timeConvert($seconds);
 		return $seconds;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::timeConvert()
-	 * 
+	 *
 	 * @param mixed $seconds - Seconds
 	 * @param int $minutes - Minutes
 	 * @param int $hours - Hours
@@ -390,10 +400,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return $seconds;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::timer()
-	 * 
+	 *
 	 * @param bool $lap - Timer lap
 	 * @return float - microtime
 	 * ----------------------------------------------------------------------*/
@@ -408,10 +418,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return 0.0;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::timestamp()
-	 * 
+	 *
 	 * @param ?string $date - Date (optional)
 	 * @return int|bool - timestamp
 	 * ----------------------------------------------------------------------*/
@@ -419,16 +429,17 @@ class CoreyFX extends CoreyPHP {
 		if ($date !== null) return strtotime($date);
 		return time();
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::timeString()
-	 * 
+	 *
 	 * @param mixed $seconds - Seconds or timecode to convert
 	 * @return string - Time as string
 	 * ----------------------------------------------------------------------*/
 	public function timeString(mixed $seconds = 0): string {
-		if ($this->isTimeCode($seconds)) $seconds = $this->timecodeConvert($seconds);
+		if ($this->isTimecode($seconds)) $seconds = $this->timecodeConvert($seconds);
 		$neg = false;
+		$abbr = $this->getConfig('abbr') ?: false;
 		$ms = 0;
 		if ($this->isDecimal($seconds, $match)) {
 			$neg = (bool) $match['negative'];
@@ -452,20 +463,20 @@ class CoreyFX extends CoreyPHP {
 		foreach ($map as $div => $units) {
 			$val = intdiv($remaining, $div);
 			if ($val > 0) {
-				$label = ($this->config['abbr']? $units[1] : $units[0]);
+				$label = ($abbr? $units[1] : $units[0]);
 				if ($val > 1) $label = $label . 's';
 				$parts[] = "$val $label";
 			}
 			$remaining %= $div;
 		}
-		if ($ms > 0) $parts[] = $ms . ($this->config['abbr']? ' ms' : ' milliseconds');
-		$res = implode(' ', $parts) ?: ($this->config['abbr']? '0 sec' : '0 seconds');
+		if ($ms > 0) $parts[] = $ms . ($abbr? ' ms' : ' milliseconds');
+		$res = implode(' ', $parts) ?: ($abbr? '0 sec' : '0 seconds');
 		return ($neg === true? '-' : '') . $res;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::timeString()
-	 * 
+	 *
 	 * @param mixed $args - List or array of timecodes or time values
 	 * @return string - Sum of time values as timecode
 	 * ----------------------------------------------------------------------*/
@@ -480,14 +491,14 @@ class CoreyFX extends CoreyPHP {
 		}
 		return $this->timecode(array_sum($args));
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * Financial
 	 * ----------------------------------------------------------------------*/
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::timeString()
-	 * 
+	 *
 	 * @param float $balance - Account balance
 	 * @param float $apr - Annual percentage rate
 	 * @param int $days - Billing cycle
@@ -506,48 +517,54 @@ class CoreyFX extends CoreyPHP {
 		if ($asString === true) return '$' . $this->decimals($interest, 2, true);
 		return $this->decimals($interest, 2);
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * Formulas
 	 * ----------------------------------------------------------------------*/
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::kmh()
-	 * 
+	 *
 	 * @param int|float $distance - Distance traveled in meters
 	 * @param int|float $time - Travel time in seconds
 	 * @param bool $asString - Return as string
 	 * @return string|float $speed - Traveling speed in km/h
 	 * ----------------------------------------------------------------------*/
 	public function kmh(int|float $distance = 0, int|float $time = 60, bool $asString = false): string|float {
-		if ($distance <= 0 || $time <= 0) $this->error('Arguments must be greater than zero!', 'warning');
+		if ($distance <= 0 || $time <= 0) {
+			$this->error('Arguments must be greater than zero!', 'warning');
+			return 0;
+		}
 		$kmh = ($distance / $time) * (3600 / 1000);
-		if ($string === true) return $this->decimals($kmh, $this->config['dp'], true) . ' km/h';
+		if ($asString === true) return $this->decimals($kmh, $this->config['dp'], true) . ' km/h';
 		return $this->decimals($kmh, $this->config['dp']);
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::mph()
-	 * 
+	 *
 	 * @param int|float $distance - Distance traveled in feet
 	 * @param int|float $time - Travel time in seconds
 	 * @param bool $asString - Return as string
 	 * @return string|float $speed - Traveling speed in mph
 	 * ----------------------------------------------------------------------*/
 	public function mph(int|float $distance = 0, int|float $time = 60, bool $asString = false): string|float {
-		if ($distance <= 0 || $time <= 0) $this->error('Arguments must be greater than zero!', 'warning');
+		if ($distance <= 0 || $time <= 0) {
+			$this->error('Arguments must be greater than zero!', 'warning');
+			return 0;
+		}
 		$mph = ($distance / $time) * (3600 / 5280);
-		if ($string === true) return $this->decimals($mph, $this->config['dp'], true) . ' mph';
+		if ($asString === true) return $this->decimals($mph, $this->config['dp'], true) . ' mph';
 		return $this->decimals($mph, $this->config['dp']);
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * Mathematical
 	 * ----------------------------------------------------------------------*/
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::average() - Alias of mean()
-	 * 
+	 *
 	 * @param array|int|float $args - List or array of integers and/or floats
 	 * @return float - Average of values
 	 * ----------------------------------------------------------------------*/
@@ -556,10 +573,10 @@ class CoreyFX extends CoreyPHP {
 		if (!$args) return 0;
 		return $this->mean($args);
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::diff()
-	 * 
+	 *
 	 * @param array|int|float $args - List or array of integers and/or floats
 	 * @return mixed - Difference of values
 	 * ----------------------------------------------------------------------*/
@@ -572,10 +589,10 @@ class CoreyFX extends CoreyPHP {
 		}, $x);
 		return $this->decimals($y);
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::factors()
-	 * 
+	 *
 	 * @param int $num - Positive integer to factor
 	 * @param bool $prime - Return prime factors
 	 * @return array - Array containing all factors of the number
@@ -610,10 +627,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return $factors;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::gcd()
-	 * 
+	 *
 	 * @param int $a - First number as integer
 	 * @param int $b - Second number as integer
 	 * @return int - Greatest Common Divisor as integer
@@ -621,10 +638,10 @@ class CoreyFX extends CoreyPHP {
 	public function gcd(int $a = 1, int $b = 0): int {
 		return ($b ? $this->gcd($b, ($a % $b)) : abs($a));
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::gcf()
-	 * 
+	 *
 	 * @param array|int $args - List or array of integers
 	 * @return int - Greatest Common Factor as integer
 	 * ----------------------------------------------------------------------*/
@@ -638,10 +655,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return $gcf;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::lcm()
-	 * 
+	 *
 	 * @param array|int $args - List or array of integers
 	 * @return int - Least Common Multiple as integer
 	 * ----------------------------------------------------------------------*/
@@ -655,10 +672,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return $lcm;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::mean()
-	 * 
+	 *
 	 * @param array|int|float $args - List or array of integers and/or floats
 	 * @return float - Median of values
 	 * ----------------------------------------------------------------------*/
@@ -667,10 +684,10 @@ class CoreyFX extends CoreyPHP {
 		if (!$args) return 0;
 		return $this->decimals($this->sum($args) / count($args));
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::median()
-	 * 
+	 *
 	 * @param array|int|float $args - List or array of integers and/or floats
 	 * @return float - Mean of values
 	 * ----------------------------------------------------------------------*/
@@ -689,10 +706,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return $median;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::midrange()
-	 * 
+	 *
 	 * @param array|int|float $args - List or array of integers and/or floats
 	 * @return float - Midrange of values
 	 * ----------------------------------------------------------------------*/
@@ -703,10 +720,10 @@ class CoreyFX extends CoreyPHP {
 		$max = max($args);
 		return $this->decimals($this->mean($min, $max));
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::mod()
-	 * 
+	 *
 	 * @param string|int|float $n - Numerator as integer or float
 	 * @param int $d - Denominator as integer or float
 	 * @return int - Remainder as integer
@@ -722,10 +739,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return (is_float($n) || is_float($d)? $this->decimals(fmod($n, $d)) : ($n % $d));
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::mode()
-	 * 
+	 *
 	 * @param array|int $args - List or array of integers
 	 * @return int|array - Mode as integer or modes as array
 	 * ----------------------------------------------------------------------*/
@@ -736,14 +753,14 @@ class CoreyFX extends CoreyPHP {
 			return (!is_numeric($arg) || is_float($arg));
 		}) === true) {
 			$this->error('Invalid arguments! Only whole numbers allowed.', 'warning');
-			return false;
+			return 0;
 		}
 		$args = array_count_values($args);
 		$max = max($args);
 		if ($max == 1) return 0;
 		$args = array_filter($args, function($arg) use ($max) {
 			if ($arg == $max) return true;
-			return false;
+			return 0;
 		});
 		if (count($args) == 1) {
 			return (int) $this->flipArray($args)[$max];
@@ -753,10 +770,10 @@ class CoreyFX extends CoreyPHP {
 			return $args;
 		}
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::product()
-	 * 
+	 *
 	 * @param array|int|float $args - List or array of integers and/or floats
 	 * @return float - Product of values
 	 * ----------------------------------------------------------------------*/
@@ -769,10 +786,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return $this->decimals($x);
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::quotient()
-	 * 
+	 *
 	 * @param array|int|float $args - List or array of integers and/or floats
 	 * @return float - Quotient as integer or float
 	 * ----------------------------------------------------------------------*/
@@ -783,16 +800,16 @@ class CoreyFX extends CoreyPHP {
 		foreach ($args as $arg) {
 			if ($arg == 0) {
 				$this->error('Division by zero is invalid!', 'warning');
-				return false;
+				return 0;
 			}
 			$x /= $arg;
 		}
 		return $this->decimals($x);
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::spread()
-	 * 
+	 *
 	 * @param array|int|float $args - List or array of integers and/or floats
 	 * @return float - The spread between min and max
 	 * ----------------------------------------------------------------------*/
@@ -801,10 +818,10 @@ class CoreyFX extends CoreyPHP {
 		if (empty($args)) return 0;
 		return $this->decimals(max($args) - min($args));
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::sum()
-	 * 
+	 *
 	 * @param array|int|float $args - List or array of integers and/or floats
 	 * @return float - Sum of values
 	 * ----------------------------------------------------------------------*/
@@ -813,19 +830,19 @@ class CoreyFX extends CoreyPHP {
 		if (empty($args)) return 0;
 		return $this->decimals(array_sum($args));
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * Validation
 	 * ----------------------------------------------------------------------*/
-	
+
 	// TODO: alphaMatch
 	// TODO: alphaNumMatch
 	// TODO: alphaStart
 	// TODO: doubleSyms
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::isDecimal()
-	 * 
+	 *
 	 * @param mixed $num - Number to validate
 	 * @param array &$matches - Returns matches in decimal as associative array (passed by reference)
 	 * @return bool - True if decimal
@@ -842,10 +859,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return false;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::isEmail()
-	 * 
+	 *
 	 * @param mixed $email - Email Address to validate
 	 * @param array &$matches - Returns matches in email address as associative array (passed by reference)
 	 * @return bool - True if valid email address
@@ -866,10 +883,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return false;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::isPhone()
-	 * 
+	 *
 	 * @param mixed $phone - Phone Number to validate
 	 * @param array &$matches - Returns matches in phone number as associative array (passed by reference)
 	 * @return bool - True if valid phone number
@@ -953,10 +970,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return false;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::isSqlTimestamp()
-	 * 
+	 *
 	 * @param mixed $date - SQL Timestamp to validate
 	 * @param array &$matches - Returns matches in SQL timestamp as associative array (passed by reference)
 	 * @return bool - True if SQL timestamp
@@ -977,10 +994,10 @@ class CoreyFX extends CoreyPHP {
 		}
 		return false;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyFX::isTimecode()
-	 * 
+	 *
 	 * @param mixed $time - Timecode
 	 * @param array &$matches - Returns matches in timecode as associative array (passed by reference)
 	 * @return bool true|false - True if timecode
@@ -1014,11 +1031,11 @@ class CoreyFX extends CoreyPHP {
 		}
 		return false;
 	}
-	
+
 	// TODO: numMatch
 	// TODO: validLength
 	// TODO: validMatch
-    
+
 }
 
 ?>

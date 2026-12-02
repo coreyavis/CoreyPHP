@@ -8,7 +8,8 @@ declare(strict_types=1);
 
 // TODO: Store phone number in format: E.164 (+17026015994) in varchar(20)
 
-class CoreyDB extends CoreyPHP {
+class CoreyDB {
+	use CoreyConfig, CoreyConversion, CoreyError;
 
     /* ----------------------------------------------------------------------
 	 * Public Resources - DO NOT EDIT
@@ -18,6 +19,7 @@ class CoreyDB extends CoreyPHP {
     /* ----------------------------------------------------------------------
 	 * Private Resources - DO NOT EDIT
 	 * ----------------------------------------------------------------------*/
+	private static bool $handlersRegistered = false;
 	private ?mysqli $db = null;
 	private ?string $engine = null;
 	private ?string $charset = null;
@@ -47,6 +49,26 @@ class CoreyDB extends CoreyPHP {
 	private bool $orwhere = false;
 	private string $output = 'auto';
 
+	/* ----------------------------------------------------------------------
+	 * Config Variables
+	 * ----------------------------------------------------------------------*/
+	protected array $config = [
+		'blacklist' => ['information_schema', 'mysql', 'performance_schema', 'phpmyadmin'],
+		'charset' => 'utf8mb4',
+		'collation' => 'utf8mb4_unicode_ci', /* hasnt been added yet */
+		'db' => [
+			'host' => 'localhost',
+			'name' => '',
+			'pass' => 'root',
+			'user' => 'root'
+		],
+		'debug' => false,
+		'engine' => 'InnoDB',
+		'glue' => ' ',
+		'output' => 'auto',
+		'override' => false
+	];
+
     /* ----------------------------------------------------------------------
 	 * Constants / Regular Expressions - DO NOT EDIT
 	 * ----------------------------------------------------------------------*/
@@ -65,24 +87,12 @@ class CoreyDB extends CoreyPHP {
 	 * @param array $userConfig - Config options (optional)
 	 * ----------------------------------------------------------------------*/
     public function __construct(array $userConfig = []) {
-		$defaults = [
-			'blacklist' => ['information_schema', 'mysql', 'performance_schema', 'phpmyadmin'],
-			'charset' => 'utf8mb4',
-			'collation' => 'utf8mb4_unicode_ci', /* hasnt been added yet */
-			'db' => [
-				'host' => 'localhost',
-				'name' => '',
-				'pass' => 'root',
-				'user' => 'root'
-			],
-			'debug' => false,
-			'engine' => 'InnoDB',
-			'glue' => ' ',
-			'output' => 'auto',
-			'override' => false
-		];
-		$this->config = array_merge($defaults, $this->config);
-		parent::__construct($userConfig);
+		$this->setConfig($userConfig);
+		if (!self::$handlersRegistered) {
+			set_error_handler([$this, 'errorMsg']);
+			set_exception_handler([$this, 'exceptionMsg']);
+			self::$handlersRegistered = true;
+		}
 		$this->output = $this->getValidOutput($this->config['output']);
 		if ($this->getConfig('db.name')) $this->dbConnection();
 	}
@@ -826,7 +836,7 @@ class CoreyDB extends CoreyPHP {
 			'collation', 'collation set'		=> 'COLLATION',
 			'column', 'columns'					=> 'COLUMNS FROM ' . $this->sqlWrap($this->table),
 			'database', 'databases', 'schemas'	=> 'DATABASES',
-			'engine'							=> 'ENGINE ' . $this->sqlWrap($this->engine) . ' STATUS',
+			'engine'							=> 'ENGINE ' . $this->sqlWrap($this->engine ?? (string) $this->getConfig('engine')) . ' STATUS',
 			'engines'							=> 'ENGINES',
 			'index', 'indexes'					=> 'INDEX FROM ' . $this->sqlWrap($this->table),
 			'key', 'keys'						=> 'KEYS FROM ' . $this->sqlWrap($this->table),
@@ -1069,10 +1079,14 @@ class CoreyDB extends CoreyPHP {
 			break;
 			default:
 				$this->error('No query operation has been selected!', 'warning');
-				$sql = null;
+				$sql = '';
 			break;
 		}
-		return $this->lastQuery = trim($sql);
+		$sql = trim($sql);
+		if ($sql !== '') {
+			$this->lastQuery = $sql;
+		}
+		return $sql;
 	}
 
 	/* ----------------------------------------------------------------------
@@ -1206,7 +1220,8 @@ class CoreyDB extends CoreyPHP {
 	public function sqlEscape(mixed $esc = null, bool $search = false): string {
 		if ($esc === null) return 'NULL';
 		if (is_numeric($esc)) return (string) $esc;
-		$esc = $this->db->real_escape_string($esc);
+		$this->checkConnection();
+		$esc = $this->db->real_escape_string((string) $esc);
 		$type = ($search === true) ? 'search' : 'var';
 		return $this->sqlWrap($esc, $type);
 	}
@@ -1237,6 +1252,27 @@ class CoreyDB extends CoreyPHP {
 	/* ----------------------------------------------------------------------
 	 * Validation
 	 * ----------------------------------------------------------------------*/
+
+	/* ----------------------------------------------------------------------
+	 * CoreyDB::isAssoc()
+	 *
+	 * @param array $array - Array to validate
+	 * @param bool $strict - Checks every key
+	 * @return bool
+	 * ----------------------------------------------------------------------*/
+	public function isAssoc(array $array = [], bool $strict = false): bool {
+		if (empty($array) || !is_array($array)) return false;
+		if ($strict === true) {
+			foreach ($array as $key => $value) {
+				if (!is_string($key)) return false;
+			}
+			return true;
+		}
+		foreach ($array as $key => $value) {
+			if (is_string($key)) return true;
+		}
+		return false;
+	}
 
 	// TODO: isSameType
 
@@ -1541,7 +1577,9 @@ class CoreyDB extends CoreyPHP {
 	 * @return void
 	 * ----------------------------------------------------------------------*/
 	public function __destruct() {
-		$this->db->close();
+		if ($this->db instanceof mysqli) {
+			$this->db->close();
+		}
 	}
 
 }

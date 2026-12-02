@@ -6,7 +6,8 @@
  * ---------------------------------------------------------------------*/
 declare(strict_types=1);
 
-class CoreySecurity extends CoreyPHP {
+class CoreySecurity {
+	use CoreyConfig, CoreyError, CoreyFormatting;
 
     /* ----------------------------------------------------------------------
 	 * Public Resources - DO NOT EDIT
@@ -16,8 +17,26 @@ class CoreySecurity extends CoreyPHP {
     /* ----------------------------------------------------------------------
 	 * Private Resources - DO NOT EDIT
 	 * ----------------------------------------------------------------------*/
+	private static bool $handlersRegistered = false;
     private array $algorithms = [];
     private array $blacklist = ['corey', 'password', 'pass', 'default', 'admin', 'master', 'welcome', 'user', 'guest', 'login', 'signin', 'access', 'root', 'database', 'system', 'secret', 'love', 'sex', 'god', 'blank', 'wizard', 'guru', 'qwerty', 'testing', 'football', 'baseball', 'iloveyou', 'changeme', 'monkey', 'dragon', 'shadow', 'princess', 'forever', 'hunter', 'superman', 'batman', 'wizard', 'pokemon', 'spring', 'summer', 'autumn', 'winter', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'newyears', 'president', 'memorial', 'independence', 'laborday', 'columbus', 'veterans', 'thanksgiving', 'christmas', 'easter', 'halloween', 'company', 'office', 'business', 'work'];
+
+	/* ----------------------------------------------------------------------
+	 * Config Variables
+	 * ----------------------------------------------------------------------*/
+	protected array $config = [
+		'algorithm' => 'sha256',
+		'debug' => false,
+        'exclude' => [
+			'similar' => true
+		],
+        'exclusion' => '',
+        'minLength' => 8,
+        'numbers' => true,
+		'override' => false,
+        'symbols' => true,
+        'uppercase' => true
+	];
 
     /* ----------------------------------------------------------------------
 	 * Constants / Regular Expressions - DO NOT EDIT
@@ -43,42 +62,33 @@ class CoreySecurity extends CoreyPHP {
 	protected const SYMBOLSAFELIST = '!@#$%^*+-=_.,?:;()';
 	protected const SYMBOLSREGEX = '/[^\p{L}\p{N}\s]/u';
 	protected const UPPERCASEREGEX = '/\p{Lu}/u';
-	
+
 	/* ----------------------------------------------------------------------
 	 * Core
 	 * ----------------------------------------------------------------------*/
 
     /* ----------------------------------------------------------------------
 	 * CoreySecurity::__construct()
-	 * 
+	 *
 	 * @param array $userConfig - Config options (optional)
 	 * ----------------------------------------------------------------------*/
     public function __construct(array $userConfig = []) {
-		$defaults = [
-            'algorithm' => 'sha256',
-			'debug' => false,
-            'exclude' => [
-				'similar' => true
-			],
-            'exclusion' => '',
-            'minLength' => 8,
-            'numbers' => true,
-			'override' => false,
-            'symbols' => true,
-            'uppercase' => true
-		];
-		$this->config = array_merge($defaults, $this->config);
-		parent::__construct($userConfig);
+		$this->setConfig($userConfig);
+		if (!self::$handlersRegistered) {
+			set_error_handler([$this, 'errorMsg']);
+			set_exception_handler([$this, 'exceptionMsg']);
+			self::$handlersRegistered = true;
+		}
         $this->setAlgorithm((string) $this->getConfig('algorithm'));
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * Config
 	 * ----------------------------------------------------------------------*/
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyPHP::loadCustomBlacklist()
-	 * 
+	 *
 	 * @param array $words - Blacklist words to add
 	 * @return $this
 	 * ----------------------------------------------------------------------*/
@@ -87,14 +97,14 @@ class CoreySecurity extends CoreyPHP {
     	$this->blacklist = array_unique(array_merge($this->blacklist, array_map('strtolower', $words)));
     	return $this;
 	}
-    
+
     /* ----------------------------------------------------------------------
 	 * Structure
 	 * ----------------------------------------------------------------------*/
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::getAlgorithm()
-	 * 
+	 *
 	 * @param bool $refresh - Refresh the list
 	 * @return array - Algorithm list
 	 * ----------------------------------------------------------------------*/
@@ -108,10 +118,10 @@ class CoreySecurity extends CoreyPHP {
         }
         return 'sha256';
     }
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::listAlgorithms()
-	 * 
+	 *
 	 * @param bool $refresh - Refresh the list
 	 * @return array - Algorithm list
 	 * ----------------------------------------------------------------------*/
@@ -119,10 +129,10 @@ class CoreySecurity extends CoreyPHP {
         if (empty($this->algorithms) || ($refresh === true)) $this->algorithms = hash_algos();
         return $this->algorithms;
     }
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::setAlgorithm()
-	 * 
+	 *
 	 * @param string $algo - Algorithm to set
 	 * @return $this
 	 * ----------------------------------------------------------------------*/
@@ -140,14 +150,14 @@ class CoreySecurity extends CoreyPHP {
         }
         return $this;
     }
-    
+
     /* ----------------------------------------------------------------------
 	 * Generators
 	 * ----------------------------------------------------------------------*/
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::credentialGen()
-	 * 
+	 *
 	 * @param int $passLength - Password length
 	 * @param ?string $algo - Alternate hashing algorithm to use
 	 * @return array - Array containing credentials
@@ -164,10 +174,10 @@ class CoreySecurity extends CoreyPHP {
             'algorithm' => $algorithm
         ];
     }
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::idGen()
-	 * 
+	 *
 	 * @param int $len - ID length
 	 * @param ?string $prefix - Optional string to prepend to ID
 	 * @return string - Generated ID
@@ -190,10 +200,10 @@ class CoreySecurity extends CoreyPHP {
 		}
 		return $prefix . $id;
 	}
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::passGen()
-	 * 
+	 *
 	 * @param int $len - Password length
 	 * @param string $exclusions - Letters, numbers or symbols to exclude
 	 * @return string - Generated password
@@ -232,10 +242,10 @@ class CoreySecurity extends CoreyPHP {
 		} while ($this->passCheck($pw) === false);
 		return $pw;
 	}
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::saltGen()
-	 * 
+	 *
 	 * @param int $len - Salt length
 	 * @return string - Generated salt
 	 * ----------------------------------------------------------------------*/
@@ -246,14 +256,14 @@ class CoreySecurity extends CoreyPHP {
 		$salt = bin2hex(random_bytes($byteLength));
 		return $salt;
 	}
-    
+
     /* ----------------------------------------------------------------------
 	 * Hashing
 	 * ----------------------------------------------------------------------*/
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::hash()
-	 * 
+	 *
 	 * @param string $data - The plain text data to hash
 	 * @param ?string $algo - Alternate hashing algorithm to use
 	 * @return string - The resulting hash
@@ -270,10 +280,10 @@ class CoreySecurity extends CoreyPHP {
         }
         return hash($algo, $data);
     }
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::passHash()
-	 * 
+	 *
 	 * @param string $pw - The password to hash
 	 * @param string $salt - The salt to add to password for hashing
 	 * @param ?string $algo - Alternate hashing algorithm to use
@@ -291,14 +301,14 @@ class CoreySecurity extends CoreyPHP {
         $salted = $salt . $pw;
         return $this->hash($salted, $algo);
     }
-    
+
     /* ----------------------------------------------------------------------
 	 * Metrics
 	 * ----------------------------------------------------------------------*/
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::passEntropy()
-	 * 
+	 *
 	 * @param string $pw - Password
 	 * @param bool $format - Appends bits
 	 * @param string &$complexity - Entropy complexity (passed by reference)
@@ -335,10 +345,10 @@ class CoreySecurity extends CoreyPHP {
 		};
 		return $format ? $entropy . ' bits' : (float) $entropy;
 	}
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::passStrength()
-	 * 
+	 *
 	 * @param string $pw - Password
 	 * @param string &$data - Strength data (passed by reference)
 	 * @return string - Strength of password
@@ -649,14 +659,14 @@ class CoreySecurity extends CoreyPHP {
         $data['Tests'] = $tests;
         return $strength;
     }
-    
+
     /* ----------------------------------------------------------------------
 	 * Inspectors
 	 * ----------------------------------------------------------------------*/
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::algorithmExists()
-	 * 
+	 *
 	 * @param string $algo - Algorithm to check
 	 * @return bool true|false
 	 * @access private
@@ -664,10 +674,10 @@ class CoreySecurity extends CoreyPHP {
     private function algorithmExists(string $algo): bool {
         return in_array($algo, $this->listAlgorithms(), true);
     }
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::passCheck()
-	 * 
+	 *
 	 * @param string $pw - Password to check
 	 * @return bool - Guaranteed characters passed
 	 * @access protected
@@ -679,24 +689,24 @@ class CoreySecurity extends CoreyPHP {
 		if (($this->getConfig('symbols') === true) && !preg_match(self::SYMBOLSREGEX, $pw)) return false;
 		return true;
 	}
-    
+
     /* ----------------------------------------------------------------------
 	 * Helpers
 	 * ----------------------------------------------------------------------*/
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::errorHash()
-	 * 
+	 *
 	 * @return string - Randomized 'error_' hex string
 	 * @access protected
 	 * ----------------------------------------------------------------------*/
     protected function errorHash(): string {
         return 'error_' . bin2hex(random_bytes(28));
     }
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::getSymbols()
-	 * 
+	 *
 	 * @return string - Symbols list
 	 * @access protected
 	 * ----------------------------------------------------------------------*/
@@ -709,10 +719,10 @@ class CoreySecurity extends CoreyPHP {
 		}
 		return $symbols;
 	}
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyPHP::passCodeMsg()
-	 * 
+	 *
 	 * @param int $code - Message code
 	 * @return string - Message
 	 * @access protected
@@ -728,10 +738,10 @@ class CoreySecurity extends CoreyPHP {
 			default			=> 'Undefined'
 		};
 	}
-    
+
     /* ----------------------------------------------------------------------
 	 * CoreyPHP::scoreStrength()
-	 * 
+	 *
 	 * @param int $score - Score to format
 	 * @param string $type - Format type
 	 * @return string - Formatted score
@@ -746,10 +756,10 @@ class CoreySecurity extends CoreyPHP {
         };
         return $strength;
     }
-	
+
 	/* ----------------------------------------------------------------------
 	 * CoreyPHP::validatePool()
-	 * 
+	 *
 	 * @param string $pool - Password character pool
 	 * @return bool - Fallback to exceptions.
 	 * @access protected
