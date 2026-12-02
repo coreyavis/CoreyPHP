@@ -1,8 +1,8 @@
 # Files to ignore
 index.php
 data.php
-_MethodTemp.md
 generate-changelog.php
+_MethodTemp.md
 
 # Folders to ignore
 /assets
